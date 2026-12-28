@@ -14,7 +14,7 @@ in macOs lanciare il commad: run_macos.command
 # GNSS introdotto i 5 decimali nella posizione GNSS (GPS)
 
 nuovo branch "Firmware-5-decimali-GNSS"
-- nuova versione firmware per T1000-e
-- nuova versione software
+- nuova versione firmware per T1000-e (MCGPS5)
+- nuova versione software (MCT196)
 
 
