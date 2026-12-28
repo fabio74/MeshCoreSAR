@@ -1,0 +1,38 @@
+MESHCORE TRACKER 1.19.7 GPS5 - DIAGNOSTICA TELEMETRIA
+
+INSTALLAZIONE SORGENTI
+1. Estrai l'archivio in una cartella breve, ad esempio C:\MCT197.
+2. Apri C:\MCT197\MeshCoreTracker.sln con Visual Studio.
+3. Seleziona Debug e Windows Machine.
+4. Ripristina i pacchetti NuGet e compila il progetto.
+   In alternativa, dalla cartella C:\MCT197 esegui BUILD_WINDOWS.ps1.
+
+USO DEL PANNELLO
+1. Avvia MeshCore Tracker e collegati al nodo MeshCore via USB o BLE.
+2. Interroga i contatti/sensori come di consueto.
+3. Sotto la mappa premi DIAGNOSTICA TELEMETRIA / GPS5.
+4. Il pannello si aggiorna a ogni risposta telemetrica 0x8B.
+
+DATI MOSTRATI
+- Frame MeshCore 0x8B originale in HEX (intestazione compresa).
+- Payload CayenneLPP in HEX.
+- GPS standard dal campo CayenneLPP 0x88.
+- Canale 250: correzione GPS5 latitudine, valore analogico e signed16 grezzo.
+- Canale 251: correzione GPS5 longitudine, valore analogico e signed16 grezzo.
+- Coordinate finali usate dall'app e stato GPS5 applicato/non applicato.
+- Tutti i campi LPP decodificati ed eventuali avvisi del parser.
+
+INTERPRETAZIONE
+- CH 250 e CH 251 ASSENTI: il pacchetto ricevuto non contiene l'estensione GPS5.
+- Entrambi presenti e validi + "ESTENSIONE GPS5 APPLICATA": il decoder ha applicato le correzioni.
+- Canale presente ma NON VALIDO: il valore analogico non rientra nel formato atteso.
+- GPS standard assente: il pacchetto non contiene un campo GPS 0x88 valido.
+
+La barra inferiore aggiunge [GPS5] quando sono state applicate le correzioni,
+altrimenti [GPS standard]. I dati CSV/GPX continuano a usare le coordinate finali
+decodificate.
+
+NOTA DI BUILD
+Il progetto è stato sottoposto a controlli statici (XML XAML, riferimenti ai controlli,
+evento UI e vettore numerico GPS5). In questo ambiente non è installato il .NET SDK,
+quindi la compilazione MAUI Windows deve essere verificata sul PC con Visual Studio.
