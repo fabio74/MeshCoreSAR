@@ -1,0 +1,760 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MeshCoreTracker.MainPage"
+             Title="MeshCore Tracker"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <Grid RowDefinitions="*,Auto,Auto">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="360" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="ChatSidebarColumn" Width="380" />
+        </Grid.ColumnDefinitions>
+
+        <Border x:Name="SidebarBorder"
+                Grid.Row="0"
+                Grid.Column="0"
+                BackgroundColor="{StaticResource PanelBackground}">
+            <Grid RowDefinitions="Auto,*">
+
+                <!-- Header fisso: il logo non fa parte dello ScrollView e quindi non scompare. -->
+                <Border x:Name="SidebarHeaderBorder"
+                        Grid.Row="0"
+                        BackgroundColor="White"
+                        Stroke="{StaticResource BorderColor}"
+                        StrokeThickness="0,0,0,1"
+                        Padding="6"
+                        HeightRequest="58">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+                        <Border x:Name="LogoBorder"
+                                Grid.Column="0"
+                                BackgroundColor="White"
+                                StrokeThickness="0"
+                                Padding="2"
+                                HorizontalOptions="Start"
+                                VerticalOptions="Center"
+                                IsVisible="True">
+                            <Image x:Name="LogoImage"
+                                   Source="meshcore_logo.png"
+                                   Aspect="AspectFit"
+                                   HeightRequest="32"
+                                   WidthRequest="119"
+                                   MinimumHeightRequest="22"
+                                   MinimumWidthRequest="82"
+                                   Opacity="1"
+                                   HorizontalOptions="Start"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <Button x:Name="SidebarToggleButton"
+                                Grid.Column="1"
+                                Text="◀"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                Padding="0"
+                                Margin="0"
+                                FontSize="16"
+                                Clicked="OnSidebarToggleClicked"
+                                ToolTipProperties.Text="Riduci/espandi barra laterale" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1"
+                      ColumnDefinitions="*,21"
+                      BackgroundColor="{StaticResource PanelBackground}">
+
+                    <ScrollView x:Name="SidebarScrollView"
+                                Grid.Column="0"
+                                Orientation="Vertical"
+                                VerticalScrollBarVisibility="Never"
+                                HorizontalScrollBarVisibility="Never"
+                                Scrolled="OnSidebarScrolled"
+                                Loaded="OnSidebarScrollLoaded">
+                    <VerticalStackLayout Padding="10,7,10,12" Spacing="5">
+
+                        <!-- USB -->
+                        <Border BackgroundColor="#DCE8F5"
+                                Stroke="#B8CCE2"
+                                StrokeThickness="1"
+                                Padding="10,7"
+                                Margin="0,3">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnUsbSectionTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label x:Name="UsbSectionArrow"
+                                       Grid.Column="0"
+                                       Text="▼"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                                <Label Grid.Column="1"
+                                       Text="MESHCORE USB"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout x:Name="UsbSectionBody" Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Picker x:Name="PortPicker" Grid.Column="0" Title="Porta seriale" />
+                                <Button x:Name="RefreshPortsButton"
+                                        Grid.Column="1"
+                                        Text="Aggiorna"
+                                        Clicked="OnRefreshPortsClicked" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button x:Name="ConnectButton"
+                                        Grid.Column="0"
+                                        Text="Connetti"
+                                        Clicked="OnConnectClicked" />
+                                <Button x:Name="DisconnectButton"
+                                        Grid.Column="1"
+                                        Text="Disconnetti"
+                                        IsEnabled="False"
+                                        Clicked="OnDisconnectClicked" />
+                            </Grid>
+
+                            <Label x:Name="UsbStatusLabel"
+                                   Text="Non connesso"
+                                   FontAttributes="Italic"
+                                   TextColor="{StaticResource TextPrimaryColor}" />
+                        </VerticalStackLayout>
+
+                        <!-- BLE -->
+                        <Border BackgroundColor="#E6F4EA"
+                                Stroke="#B7D8C0"
+                                StrokeThickness="1"
+                                Padding="10,7"
+                                Margin="0,3">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnBleSectionTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label x:Name="BleSectionArrow"
+                                       Grid.Column="0"
+                                       Text="▼"
+                                       FontAttributes="Bold"
+                                       TextColor="#1B4332" />
+                                <Label Grid.Column="1"
+                                       Text="MESHCORE BLE"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#1B4332" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout x:Name="BleSectionBody" Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <Picker x:Name="BleDevicePicker"
+                                        Grid.Column="0"
+                                        Title="Dispositivo MeshCore BLE"
+                                        SelectedIndexChanged="OnBleDeviceSelected" />
+                                <Button x:Name="ScanBleButton"
+                                        Grid.Column="1"
+                                        Text="Scansiona"
+                                        Clicked="OnScanBleClicked" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button x:Name="ConnectBleButton"
+                                        Grid.Column="0"
+                                        Text="Connetti BLE"
+                                        Clicked="OnConnectBleClicked" />
+                                <Button x:Name="DisconnectBleButton"
+                                        Grid.Column="1"
+                                        Text="Disconnetti BLE"
+                                        IsEnabled="False"
+                                        Clicked="OnDisconnectBleClicked" />
+                            </Grid>
+
+                            <Label x:Name="BleStatusLabel"
+                                   Text="Bluetooth non connesso"
+                                   FontAttributes="Italic"
+                                   TextColor="{StaticResource TextPrimaryColor}" />
+                        </VerticalStackLayout>
+
+                        <!-- Contatti -->
+                        <Border BackgroundColor="#DCE8F5"
+                                Stroke="#B8CCE2"
+                                StrokeThickness="1"
+                                Padding="10,7"
+                                Margin="0,3">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnContactsSectionTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label x:Name="ContactsSectionArrow"
+                                       Grid.Column="0"
+                                       Text="▼"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                                <Label Grid.Column="1"
+                                       Text="CONTATTI DA INTERROGARE"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout x:Name="ContactsSectionBody" Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                                <Label Grid.Column="0"
+                                       Text="Selezione polling"
+                                       FontSize="11"
+                                       VerticalOptions="Center"
+                                       Style="{StaticResource SubtleLabelStyle}" />
+                                <Button Grid.Column="1"
+                                        Text="Tutti"
+                                        Style="{StaticResource SmallActionButtonStyle}"
+                                        Clicked="OnSelectAllPollClicked" />
+                                <Button Grid.Column="2"
+                                        Text="Nessuno"
+                                        Style="{StaticResource SmallActionButtonStyle}"
+                                        Clicked="OnSelectNonePollClicked" />
+                            </Grid>
+                            <VerticalStackLayout x:Name="ContactsPanel" Spacing="2" />
+                        </VerticalStackLayout>
+
+                        <!-- Polling / registrazione -->
+                        <Border BackgroundColor="#DCE8F5"
+                                Stroke="#B8CCE2"
+                                StrokeThickness="1"
+                                Padding="10,7"
+                                Margin="0,3">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPollingSectionTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label x:Name="PollingSectionArrow"
+                                       Grid.Column="0"
+                                       Text="▼"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                                <Label Grid.Column="1"
+                                       Text="POLLING / REGISTRAZIONE"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout x:Name="PollingSectionBody" Spacing="6">
+                            <Grid ColumnDefinitions="Auto,90,*" ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="IntPing" VerticalOptions="Center" />
+                                <Entry x:Name="IntPingEntry"
+                                       Grid.Column="1"
+                                       Text="15"
+                                       Keyboard="Numeric"
+                                       HorizontalTextAlignment="End" />
+                                <Label Grid.Column="2" Text="secondi" VerticalOptions="Center" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button x:Name="StartButton"
+                                        Grid.Column="0"
+                                        Text="Avvia"
+                                        Clicked="OnStartClicked" />
+                                <Button x:Name="StopButton"
+                                        Grid.Column="1"
+                                        Text="Stop"
+                                        IsEnabled="False"
+                                        Clicked="OnStopClicked" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0"
+                                        Text="Esporta tracce GPX"
+                                        Clicked="OnExportGpxClicked" />
+                                <Button Grid.Column="1"
+                                        Text="Azzera tracce"
+                                        BackgroundColor="#B91C1C"
+                                        TextColor="White"
+                                        Clicked="OnResetTracksClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- Tracce visibili -->
+                        <Border BackgroundColor="#DCE8F5"
+                                Stroke="#B8CCE2"
+                                StrokeThickness="1"
+                                Padding="10,7"
+                                Margin="0,3">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTracksSectionTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label x:Name="TracksSectionArrow"
+                                       Grid.Column="0"
+                                       Text="▼"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                                <Label Grid.Column="1"
+                                       Text="TRACCE VISIBILI"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout x:Name="TracksSectionBody" Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                                <Label Grid.Column="0"
+                                       Text="Mostra sulla mappa"
+                                       FontSize="11"
+                                       VerticalOptions="Center"
+                                       Style="{StaticResource SubtleLabelStyle}" />
+                                <Button Grid.Column="1"
+                                        Text="Tutte"
+                                        Style="{StaticResource SmallActionButtonStyle}"
+                                        Clicked="OnShowAllTracksClicked" />
+                                <Button Grid.Column="2"
+                                        Text="Nessuna"
+                                        Style="{StaticResource SmallActionButtonStyle}"
+                                        Clicked="OnHideAllTracksClicked" />
+                            </Grid>
+
+                            <VerticalStackLayout x:Name="TracksPanel" Spacing="2" />
+
+                            <BoxView HeightRequest="1"
+                                     Color="{StaticResource BorderColor}"
+                                     Margin="0,4" />
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+                                <Label x:Name="ImportedGpxCountLabel"
+                                       Grid.Column="0"
+                                       Text="GPX importati: 0/3"
+                                       FontSize="11"
+                                       VerticalOptions="Center"
+                                       Style="{StaticResource SubtleLabelStyle}" />
+                                <Button Grid.Column="1"
+                                        Text="Importa GPX"
+                                        Style="{StaticResource SmallActionButtonStyle}"
+                                        Clicked="OnImportGpxClicked" />
+                            </Grid>
+                            <VerticalStackLayout x:Name="ImportedGpxPanel" Spacing="2" />
+                        </VerticalStackLayout>
+
+                        <!-- Mappa: chiusa per default -->
+                        <Border BackgroundColor="#DCE8F5"
+                                Stroke="#B8CCE2"
+                                StrokeThickness="1"
+                                Padding="10,7"
+                                Margin="0,3">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnMapSectionTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Label x:Name="MapSectionArrow"
+                                       Grid.Column="0"
+                                       Text="▶"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                                <Label Grid.Column="1"
+                                       Text="MAPPA"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#102A43" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout x:Name="MapSectionBody" Spacing="6" IsVisible="False">
+                            <Picker x:Name="MapProviderPicker"
+                                    SelectedIndex="0"
+                                    SelectedIndexChanged="OnMapProviderChanged">
+                                <Picker.Items>
+                                    <x:String>OpenStreetMap</x:String>
+                                    <x:String>OpenTopoMap</x:String>
+                                    <x:String>Esri Satellite</x:String>
+                                </Picker.Items>
+                            </Picker>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0"
+                                        Text="Carica GeoTIFF"
+                                        Clicked="OnLoadGeoTiffClicked" />
+                                <Button Grid.Column="1"
+                                        Text="Adatta tracce"
+                                        Clicked="OnFitTracksClicked" />
+                            </Grid>
+
+                            <Label Text="GeoTIFF offline: EPSG:4326, 3857, ED50/UTM 23032-23033 e WGS84/UTM 326xx-327xx."
+                                   FontSize="11"
+                                   Style="{StaticResource SubtleLabelStyle}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                    </ScrollView>
+
+                    <!-- Scrollbar grafica permanente: non dipende dall'auto-hide WinUI. -->
+                    <Grid x:Name="SidebarScrollRail"
+                          Grid.Column="1"
+                          BackgroundColor="#CBD6E2"
+                          Padding="4"
+                          InputTransparent="False"
+                          ZIndex="100">
+
+                        <Border x:Name="SidebarScrollThumb"
+                                WidthRequest="13"
+                                HeightRequest="80"
+                                MinimumHeightRequest="42"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Start"
+                                BackgroundColor="#50667A"
+                                Stroke="#34495C"
+                                StrokeThickness="1"
+                                InputTransparent="False"
+                                ZIndex="101"
+                                Loaded="OnSidebarThumbLoaded">
+                            <Border.GestureRecognizers>
+                                <PanGestureRecognizer PanUpdated="OnSidebarThumbPanUpdated" />
+                            </Border.GestureRecognizers>
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="6" />
+                            </Border.StrokeShape>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="0" Grid.Column="1" RowDefinitions="*,Auto">
+            <WebView x:Name="MapWebView"
+                     Grid.Row="0"
+                     Source="map.html"
+                     Navigated="OnMapNavigated" />
+
+            <!-- Diagnostica telemetria: pannello espandibile sotto la mappa. -->
+            <Border x:Name="TelemetryDiagnosticsPanel"
+                    Grid.Row="1"
+                    BackgroundColor="#F8FAFC"
+                    Stroke="#AAB8C8"
+                    StrokeThickness="1"
+                    Padding="0">
+                <VerticalStackLayout Spacing="0">
+                    <Border BackgroundColor="#DCE8F5"
+                            StrokeThickness="0"
+                            Padding="10,7">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTelemetryDiagnosticsToggleClicked" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Label x:Name="TelemetryDiagnosticsArrow"
+                                   Grid.Column="0"
+                                   Text="▶"
+                                   FontAttributes="Bold"
+                                   TextColor="#102A43"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="DIAGNOSTICA TELEMETRIA / GPS5"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#102A43"
+                                   VerticalOptions="Center" />
+                            <Label x:Name="TelemetryDiagnosticsCountLabel"
+                                   Grid.Column="2"
+                                   Text="Pacchetti: 0"
+                                   FontSize="11"
+                                   TextColor="#334155"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollView x:Name="TelemetryDiagnosticsBody"
+                                IsVisible="False"
+                                HeightRequest="228"
+                                Orientation="Vertical"
+                                VerticalScrollBarVisibility="Always"
+                                Padding="10,7">
+                        <VerticalStackLayout Spacing="7">
+                            <Label x:Name="TelemetryDiagnosticsSummaryLabel"
+                                   Text="In attesa della prima risposta telemetrica 0x8B."
+                                   FontAttributes="Bold"
+                                   FontSize="12"
+                                   TextColor="#1F2937" />
+
+                            <Label Text="FRAME MESHCORE ORIGINALE (HEX)"
+                                   FontAttributes="Bold"
+                                   FontSize="10"
+                                   TextColor="#475569" />
+                            <Label x:Name="TelemetryDiagnosticsFrameHexLabel"
+                                   Text="—"
+                                   FontFamily="Consolas"
+                                   FontSize="10"
+                                   TextColor="#0F172A"
+                                   LineBreakMode="WordWrap"
+                                   Padding="6"
+                                   BackgroundColor="#EEF2F7" />
+
+                            <Label Text="PAYLOAD CAYENNELPP (HEX)"
+                                   FontAttributes="Bold"
+                                   FontSize="10"
+                                   TextColor="#475569" />
+                            <Label x:Name="TelemetryDiagnosticsLppHexLabel"
+                                   Text="—"
+                                   FontFamily="Consolas"
+                                   FontSize="10"
+                                   TextColor="#0F172A"
+                                   LineBreakMode="WordWrap"
+                                   Padding="6"
+                                   BackgroundColor="#EEF2F7" />
+
+                            <Label Text="GPS STANDARD (CAYENNELPP 0x88)"
+                                   FontAttributes="Bold"
+                                   FontSize="10"
+                                   TextColor="#475569" />
+                            <Label x:Name="TelemetryDiagnosticsStandardGpsLabel"
+                                   Text="Non ancora ricevuto"
+                                   FontSize="12"
+                                   TextColor="#1F2937" />
+
+                            <Label Text="ESTENSIONE GPS5 (CANALI 250 / 251)"
+                                   FontAttributes="Bold"
+                                   FontSize="10"
+                                   TextColor="#475569" />
+                            <Label x:Name="TelemetryDiagnosticsGps5Label"
+                                   Text="Canali GPS5 non ancora verificati"
+                                   FontSize="12"
+                                   TextColor="#1F2937"
+                                   LineBreakMode="WordWrap" />
+
+                            <Label Text="COORDINATE FINALI USATE DALL'APP"
+                                   FontAttributes="Bold"
+                                   FontSize="10"
+                                   TextColor="#475569" />
+                            <Label x:Name="TelemetryDiagnosticsFinalGpsLabel"
+                                   Text="—"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#166534" />
+
+                            <Label Text="CAMPI LPP DECODIFICATI"
+                                   FontAttributes="Bold"
+                                   FontSize="10"
+                                   TextColor="#475569" />
+                            <Label x:Name="TelemetryDiagnosticsFieldsLabel"
+                                   Text="—"
+                                   FontFamily="Consolas"
+                                   FontSize="10"
+                                   TextColor="#1F2937"
+                                   LineBreakMode="WordWrap" />
+
+                            <Label x:Name="TelemetryDiagnosticsWarningsLabel"
+                                   Text=""
+                                   FontSize="10"
+                                   TextColor="#B45309"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+
+        <!-- Barra messaggi MeshCore, richiudibile indipendentemente dalla sidebar sinistra. -->
+        <Grid x:Name="ChatSidebarBorder"
+              Grid.Row="0"
+              Grid.Column="2"
+              RowDefinitions="Auto,1,*"
+              BackgroundColor="#F5F7FA">
+
+            <!-- Header -->
+            <Grid Grid.Row="0"
+                  BackgroundColor="#FFFFFF"
+                  ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="7"
+                  Padding="7">
+                <Button x:Name="ChatSidebarToggleButton"
+                        Grid.Column="0"
+                        Text="▶"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        Padding="0"
+                        Margin="0"
+                        FontSize="16"
+                        Clicked="OnChatSidebarToggleClicked"
+                        ToolTipProperties.Text="Riduci/espandi messaggi" />
+
+                <Label x:Name="ChatSidebarTitleLabel"
+                       Grid.Column="1"
+                       Text="MESSAGGI MESHCORE"
+                       FontAttributes="Bold"
+                       FontSize="14"
+                       VerticalOptions="Center"
+                       TextColor="#111827" />
+
+                <Label x:Name="ChatHeaderCountLabel"
+                       Grid.Column="2"
+                       Text="0"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       MinimumWidthRequest="34"
+                       HorizontalTextAlignment="Center"
+                       VerticalOptions="Center"
+                       TextColor="#4B5563" />
+            </Grid>
+
+            <BoxView Grid.Row="1"
+                     HeightRequest="1"
+                     BackgroundColor="#C9D2DC" />
+
+            <!-- Corpo messaggi -->
+            <Grid x:Name="ChatSidebarBody"
+                  Grid.Row="2"
+                  RowDefinitions="Auto,*,Auto"
+                  Padding="10,10,10,10"
+                  RowSpacing="9"
+                  BackgroundColor="#F5F7FA">
+
+                <VerticalStackLayout Grid.Row="0" Spacing="5">
+                    <Label Text="CONTATTO / CANALE"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="#102A43" />
+
+                    <Border BackgroundColor="White"
+                            Stroke="#B8CCE2"
+                            StrokeThickness="1"
+                            Padding="2">
+                        <Picker x:Name="ChatContactPicker"
+                                Title="Seleziona contatto o canale MeshCore"
+                                TextColor="#111827"
+                                TitleColor="#6B7280"
+                                BackgroundColor="White"
+                                SelectedIndexChanged="OnChatContactChanged" />
+                    </Border>
+
+                    <Label x:Name="ChatConnectionLabel"
+                           Text="Connettere MeshCore USB"
+                           FontSize="11"
+                           TextColor="#6B7280" />
+                </VerticalStackLayout>
+
+                <Border Grid.Row="1"
+                        BackgroundColor="White"
+                        Stroke="#D5DBE3"
+                        StrokeThickness="1"
+                        Padding="6">
+                    <Grid>
+                        <Label x:Name="ChatEmptyLabel"
+                               Text="Nessun messaggio nella conversazione."
+                               FontSize="12"
+                               TextColor="#6B7280"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center" />
+
+                        <ScrollView x:Name="ChatMessagesScroll"
+                                    VerticalScrollBarVisibility="Always">
+                            <VerticalStackLayout x:Name="ChatMessagesPanel"
+                                                 Spacing="7"
+                                                 Padding="2" />
+                        </ScrollView>
+                    </Grid>
+                </Border>
+
+                <VerticalStackLayout Grid.Row="2" Spacing="5">
+                    <Label Text="RISPOSTA"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="#102A43" />
+
+                    <Editor x:Name="ChatMessageEditor"
+                            Placeholder="Scrivi un messaggio..."
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="58"
+                            MaximumHeightRequest="100"
+                            BackgroundColor="White"
+                            TextColor="#111827"
+                            PlaceholderColor="#6B7280"
+                            TextChanged="OnChatMessageTextChanged" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label x:Name="ChatMessageLengthLabel"
+                               Grid.Column="0"
+                               Text="0 / 160 byte"
+                               FontSize="10"
+                               VerticalOptions="Center"
+                               TextColor="#6B7280" />
+                        <Button x:Name="ChatSendButton"
+                                Grid.Column="1"
+                                Text="Invia"
+                                IsEnabled="False"
+                                Clicked="OnSendMessageClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Separatore verticale verso la mappa -->
+            <BoxView Grid.RowSpan="3"
+                     WidthRequest="1"
+                     HorizontalOptions="Start"
+                     BackgroundColor="#C9D2DC"
+                     InputTransparent="True" />
+        </Grid>
+
+        <Border Grid.Row="1"
+                Grid.ColumnSpan="3"
+                BackgroundColor="#F3F4F6"
+                Padding="8,5">
+            <Label x:Name="OperationStatusLabel"
+                   Text="Pronto."
+                   LineBreakMode="TailTruncation"
+                   TextColor="{StaticResource TextPrimaryColor}" />
+        </Border>
+
+        <Border Grid.Row="2"
+                Grid.ColumnSpan="3"
+                BackgroundColor="#E5E7EB"
+                Padding="8,5">
+            <ScrollView Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Always">
+                <Label x:Name="CoordinatesLabel"
+                       Text="Coordinate dispositivi: —"
+                       LineBreakMode="NoWrap"
+                       TextColor="{StaticResource TextPrimaryColor}" />
+            </ScrollView>
+        </Border>
+
+        <!-- Popup modale di chiusura: blocca l'interazione mentre vengono fermate le COM. -->
+        <Grid x:Name="ShutdownOverlay"
+              Grid.Row="0"
+              Grid.RowSpan="3"
+              Grid.Column="0"
+              Grid.ColumnSpan="3"
+              IsVisible="False"
+              BackgroundColor="#99000000"
+              ZIndex="1000"
+              InputTransparent="False">
+            <Border BackgroundColor="White"
+                    Stroke="#B8CCE2"
+                    StrokeThickness="1"
+                    Padding="28"
+                    WidthRequest="430"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                <VerticalStackLayout Spacing="14">
+                    <ActivityIndicator x:Name="ShutdownActivity"
+                                       IsRunning="False"
+                                       WidthRequest="42"
+                                       HeightRequest="42"
+                                       HorizontalOptions="Center" />
+                    <Label Text="Chiusura applicazione"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="#111827" />
+                    <Label x:Name="ShutdownMessageLabel"
+                           Text="Chiusura delle comunicazioni seriali in corso. Attendere..."
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           TextColor="#111827" />
+                    <Label Text="Non scollegare il dispositivo USB e non spegnere il computer finché questa finestra non scompare."
+                           FontSize="12"
+                           HorizontalTextAlignment="Center"
+                           TextColor="#4B5563" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
