@@ -18,3 +18,4 @@ nuovo branch "Firmware-5-decimali-GNSS"
 - nuova versione software (MCT196)
 
 
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/bf13ea30-0203-4558-80ed-2756978e44e0" />
